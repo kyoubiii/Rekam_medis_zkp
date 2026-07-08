@@ -1,0 +1,188 @@
+/* src/App.css */
+:root {
+  --primary-mint: #0ed3cf;
+  --medical-teal: #0fa49c;
+  --bg-fresh: #f4f9f8;
+  --card-white: #ffffff;
+  --dark-slate: #1e293b;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --success-green: #10b981;
+  --danger-red: #ef4444;
+  --warning-amber: #f59e0b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+body {
+  background-color: var(--bg-fresh);
+  color: var(--dark-slate);
+  line-height: 1.6;
+}
+
+.medshare-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  flex: 1;
+}
+
+/* Navbar & Footer Styling */
+.navbar {
+  background: var(--card-white);
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 4px 6px -1px rgba(15, 164, 156, 0.05);
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--medical-teal);
+  letter-spacing: -0.5px;
+}
+
+.brand-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.footer {
+  background: var(--dark-slate);
+  color: #f8fafc;
+  text-align: center;
+  padding: 1.5rem;
+  margin-top: auto;
+  font-size: 0.875rem;
+}
+
+/* Card & Form UI */
+.card {
+  background: var(--card-white);
+  border-radius: 16px;
+  padding: 2rem;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.02);
+  margin-bottom: 2rem;
+}
+
+.btn {
+  background: var(--medical-teal);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.btn:hover {
+  background: #0d8c85;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--medical-teal);
+  color: var(--medical-teal);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-fresh);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--medical-teal);
+  box-shadow: 0 0 0 3px rgba(15, 164, 156, 0.1);
+}
+
+/* ZKP Animation Effects */
+.scanning-box {
+  position: relative;
+  overflow: hidden;
+  border: 2px dashed var(--medical-teal);
+  background: #f0fdfa;
+  padding: 2rem;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.scanning-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--primary-mint),
+    transparent
+  );
+  animation: scan 2s linear infinite;
+}
+
+@keyframes scan {
+  0% {
+    top: 0%;
+  }
+  50% {
+    top: 100%;
+  }
+  100% {
+    top: 0%;
+  }
+}
+
+/* Grid System */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+@media (max-width: 768px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
