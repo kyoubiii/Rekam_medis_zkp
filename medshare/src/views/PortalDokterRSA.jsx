@@ -1,21 +1,52 @@
 // src/views/PortalDokterRSA.jsx
 import React, { useState } from "react";
-import { Database, CheckCircle } from "lucide-react";
+import { Database, CheckCircle, XCircle } from "lucide-react";
 
 export default function PortalDokterRSA() {
-  const [pasien, setPasien] = useState("Asep");
-  const [icdCode, setIcdCode] = useState("E11");
-  const [medicalData, setMedicalData] = useState(
-    "Gula Darah: 250 mg/dL | Diagnosis: Diabetes",
-  );
+  // Diselaraskan dengan data mockDatabase di Backend (server.js)
+  const [recordId, setRecordId] = useState("RM-001");
   const [statusMsg, setStatusMsg] = useState("");
+  const [txHash, setTxHash] = useState("");
+  const [expectedHash, setExpectedHash] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setStatusMsg("Processing");
-    setTimeout(() => {
+    setErrorMessage("");
+
+    try {
+      // Menembak API Backend Node.js
+      const response = await fetch("http://localhost:3001/api/register-record", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ recordId: recordId }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Gagal menghubungi server");
+      }
+
+      // Menyimpan respons dari blockchain
+      setTxHash(data.txHash);
+      setExpectedHash(data.expectedHash);
       setStatusMsg("Success");
-    }, 2000);
+
+    } catch (error) {
+      console.error(error);
+      setErrorMessage(error.message);
+      setStatusMsg("Error");
+    }
+  };
+
+  // Fungsi pembantu untuk memotong hash panjang agar rapi di layar
+  const formatHash = (hash) => {
+    if (!hash) return "";
+    return `${hash.substring(0, 10)}...${hash.substring(hash.length - 8)}`;
   };
 
   return (
@@ -35,40 +66,15 @@ export default function PortalDokterRSA() {
             marginBottom: "1rem",
           }}
         >
-          Data asli disimpan di DB Lokal RS Muhammadiyah, Hash komitmen dikirim
-          ke Hyperledger Besu.
+          Data asli disimpan di DB Lokal RS Muhammadiyah, Hash komitmen dikirim ke Hyperledger Besu.
         </p>
 
         <form onSubmit={handleSubmit}>
-          <label>Pilih Pasien</label>
-          <select value={pasien} onChange={(e) => setPasien(e.target.value)}>
-            <option value="Asep">Asep</option>
-            <option value="Ujang">Ujang</option>
-            <option value="Ilham">Ilham</option>
+          <label>Pilih Data Pasien (Sesuai DB Lokal)</label>
+          <select value={recordId} onChange={(e) => setRecordId(e.target.value)} style={{ marginBottom: "1rem", width: "100%", padding: "0.75rem", borderRadius: "8px" }}>
+            <option value="RM-001">Asep (RM-001) - Data: COVID-19</option>
+            <option value="RM-002">Ujang (RM-002) - Data: HIV</option>
           </select>
-
-          <label>Kode Standar Medis (ICD-10)</label>
-          <input
-            type="text"
-            value={icdCode}
-            onChange={(e) => setIcdCode(e.target.value)}
-            placeholder="Misal: E11 untuk Diabetes, A91 untuk DBD"
-            required
-          />
-
-          <label>Data Medis Asli (Lokal)</label>
-          <textarea
-            rows="3"
-            value={medicalData}
-            onChange={(e) => setMedicalData(e.target.value)}
-            style={{
-              width: "100%",
-              padding: "0.75rem",
-              borderRadius: "8px",
-              border: "1px solid var(--border-color)",
-              marginBottom: "1rem",
-            }}
-          />
 
           <button type="submit" className="btn" style={{ width: "100%" }}>
             Simpan & Generate Cryptographic Hash
@@ -88,8 +94,7 @@ export default function PortalDokterRSA() {
       >
         {statusMsg === "" && (
           <p style={{ color: "var(--text-muted)" }}>
-            Silakan isi form dan kirim data untuk melihat visualisasi status
-            pengiriman blockchain.
+            Silakan pilih pasien dan kirim data untuk melihat status komitmen ke jaringan blockchain.
           </p>
         )}
 
@@ -97,40 +102,53 @@ export default function PortalDokterRSA() {
           <div className="scanning-box" style={{ width: "100%" }}>
             <div className="scanning-line"></div>
             <p style={{ fontWeight: "600", color: "var(--medical-teal)" }}>
-              Mengompilasi Data Medis...
+              Mengompilasi Poseidon Hash...
             </p>
             <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-              Membuat root hash lokal ➡️ Menyiapkan State Anchor ke Jaringan
-              Besu
+              Mengamankan data off-chain ➡️ Menulis state ke Hyperledger Besu
             </span>
+          </div>
+        )}
+
+        {statusMsg === "Error" && (
+          <div style={{ color: "red" }}>
+            <XCircle size={64} style={{ marginBottom: "1rem", margin: "0 auto" }} />
+            <h4>Gagal Mengirim Data!</h4>
+            <p style={{ fontSize: "0.85rem", marginTop: "0.5rem" }}>{errorMessage}</p>
+            <button className="btn btn-secondary" onClick={() => setStatusMsg("")} style={{ marginTop: "1rem" }}>Coba Lagi</button>
           </div>
         )}
 
         {statusMsg === "Success" && (
           <div style={{ color: "var(--success-green)" }}>
-            <CheckCircle size={64} style={{ marginBottom: "1rem" }} />
+            <CheckCircle size={64} style={{ marginBottom: "1rem", margin: "0 auto" }} />
             <h4>Komitmen Blockchain Berhasil!</h4>
-            <p
+            <div
               style={{
                 color: "var(--text-muted)",
                 fontSize: "0.85rem",
-                marginTop: "0.5rem",
+                marginTop: "1rem",
+                textAlign: "left",
+                background: "#f8fafc",
+                padding: "1rem",
+                borderRadius: "8px",
+                border: "1px solid var(--border-color)"
               }}
             >
-              Data asli aman di server RS A.
-              <br />
-              Hash Kriptografi ZKP:{" "}
-              <code
-                style={{
-                  background: "#f1f5f9",
-                  padding: "0.2rem 0.5rem",
-                  borderRadius: "4px",
-                }}
-              >
-                0x9f82...812a
-              </code>{" "}
-              berhasil di-sauce ke blok jaringan.
-            </p>
+              <p style={{ margin: "0 0 0.5rem 0" }}><strong>Data asli:</strong> Aman di server RS A.</p>
+              <p style={{ margin: "0 0 0.5rem 0" }}>
+                <strong>Hash ZKP:</strong>{" "}
+                <code style={{ background: "#e2e8f0", padding: "0.2rem 0.4rem", borderRadius: "4px", color: "#334155" }}>
+                  {formatHash(expectedHash)}
+                </code>
+              </p>
+              <p style={{ margin: 0 }}>
+                <strong>TxHash Besu:</strong>{" "}
+                <code style={{ background: "#e2e8f0", padding: "0.2rem 0.4rem", borderRadius: "4px", color: "#334155" }}>
+                  {formatHash(txHash)}
+                </code>
+              </p>
+            </div>
             <button
               className="btn btn-secondary"
               onClick={() => setStatusMsg("")}
